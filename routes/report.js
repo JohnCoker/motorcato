@@ -3,7 +3,8 @@ const express = require('express'),
       router = express.Router(),
       multer = require('multer'),
       { LargeObjectManager } = require('pg-large-object'),
-      imageSize = require('image-size'),
+      { readFileSync } = require('fs'),
+      { imageSize } = require('image-size'),
       loadMfrNames = require('./util.js').loadMfrNames,
       isEmpty = require('./util.js').isEmpty,
       nonEmpty = require('./util.js').nonEmpty,
@@ -155,7 +156,7 @@ router.post('/report', upload.single('photo'), function(req, res, next) {
         props.errors.push('Please select only a JPEG image file for the photo.');
         failed = true;
       } else {
-        photoSize = imageSize(req.file.path);
+        photoSize = imageSize(readFileSync(req.file.path));
         if (photoSize == null || photoSize.type != 'jpg' ||
             photoSize.width <= 0 || photoSize.height <= 0) {
           props.errors.push('Invalid JPEG image file for the photo.');
